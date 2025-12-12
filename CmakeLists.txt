@@ -1,0 +1,72 @@
+cmake_minimum_required(VERSION 3.20)
+project(RedBlackTree)
+
+
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+
+set(QT_DIR "D:/Qt/6.10.1/msvc2022_64")
+set(CMAKE_PREFIX_PATH "${QT_DIR}")
+set(CMAKE_AUTOUIC_SEARCH_PATHS
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui
+)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Core Gui)
+
+set(UI_FILES
+    ui/mainwindow.ui
+)
+
+
+set(SOURCES
+    src/Tree.cpp
+    src/main.cpp
+    src/MainWindow.cpp
+)
+
+
+set(HEADERS
+    include/Tree.h
+    include/MainWindow.h
+)
+
+qt_wrap_ui(UI_HEADERS ${UI_FILES})
+add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} ${UI_HEADERS})
+
+target_link_libraries(${PROJECT_NAME}
+ Qt6::Widgets
+ Qt6::Core
+ Qt6::Gui)
+
+target_include_directories(${PROJECT_NAME} 
+    PRIVATE 
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_BINARY_DIR}
+)
+
+
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    WIN32_EXECUTABLE TRUE
+    MACOSX_BUNDLE FALSE
+)
+
+
+if(WIN32)
+    get_target_property(QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
+    get_filename_component(QT_BIN_DIR "${QMAKE_EXECUTABLE}" DIRECTORY)
+    find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${QT_BIN_DIR}")
+
+    if(WINDEPLOYQT_EXECUTABLE)
+        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+                --verbose 0
+                --no-compiler-runtime
+                --no-translations
+                "$<TARGET_FILE:${PROJECT_NAME}>"
+            COMMENT "Deploying Qt libraries..."
+        )
+    endif()
+endif()
